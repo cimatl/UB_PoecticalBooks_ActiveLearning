@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Week 5: Poetical Books — Active Learning (A+B)</title>
+<style>
+:root{
+  --bg:#0f1419; --card:#161d26; --border:#222d3a;
+  --text:#e8edf2; --muted:#7a8fa6; --accent:#4a9eff;
+  --tue:#1a3a5c; --fri:#2e1a4a;
+  --groupA:#0d2e1a; --groupB:#2e1a0d; --integ:#1a1a2e;
+  --groupA-border:#2ecc71; --groupB-border:#f39c12; --integ-border:#9b59b6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+
+.topbar{background:#0a0f14;border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:100}
+.topbar h1{font-size:1rem;font-weight:700;color:#fff}
+.topbar small{color:var(--muted);font-size:.75rem}
+.lang-btn{background:#1e2a38;border:1px solid var(--border);color:var(--text);padding:5px 14px;border-radius:20px;cursor:pointer;font-size:.85rem;transition:background .2s}
+.lang-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Day tabs */
+.day-tabs{display:flex;gap:0;border-bottom:1px solid var(--border);background:#0a0f14}
+.day-tab{flex:1;padding:14px;text-align:center;cursor:pointer;font-weight:700;font-size:.9rem;color:var(--muted);border-bottom:3px solid transparent;transition:all .2s}
+.day-tab.active-tue{color:#fff;border-bottom-color:var(--accent);background:rgba(26,58,92,.2)}
+.day-tab.active-fri{color:#fff;border-bottom-color:#9b59b6;background:rgba(46,26,74,.2)}
+
+/* Group nav pills */
+.group-nav{display:flex;gap:6px;padding:14px 20px;overflow-x:auto;background:#0a0f14;border-bottom:1px solid var(--border)}
+.group-pill{flex-shrink:0;padding:6px 16px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:pointer;font-size:.82rem;font-weight:600;transition:all .2s}
+.group-pill.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.container{max-width:900px;margin:0 auto;padding:24px 20px}
+
+/* Text header */
+.text-header{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:20px;border-left:4px solid var(--accent)}
+.text-header .ref{font-size:.8rem;color:var(--accent);font-weight:700;margin-bottom:6px}
+.text-header h2{font-size:1.1rem;font-weight:700;margin-bottom:12px}
+.passage-box{background:#0a0f14;border-radius:8px;padding:14px 16px;font-size:.85rem;line-height:1.8;color:#b8c9d8;font-style:italic;border-left:2px solid var(--border);margin-top:10px}
+
+/* Group cards */
+.group-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:16px}
+.group-card.groupA{border-top:3px solid var(--groupA-border);background:var(--groupA)}
+.group-card.groupB{border-top:3px solid var(--groupB-border);background:var(--groupB)}
+.group-card.integ{border-top:3px solid var(--integ-border);background:var(--integ)}
+
+.group-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.group-badge{padding:4px 12px;border-radius:12px;font-size:.78rem;font-weight:700}
+.badge-A{background:#2ecc71;color:#000}
+.badge-B{background:#f39c12;color:#000}
+.badge-I{background:#9b59b6;color:#fff}
+.group-title{font-size:.95rem;font-weight:700}
+
+.question-box{background:rgba(0,0,0,.3);border-radius:8px;padding:14px;margin-bottom:12px}
+.question-box .label{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.question-box p{font-size:.88rem;line-height:1.65}
+
+.context-box{background:rgba(0,0,0,.2);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.context-box .label{font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.context-box p{font-size:.82rem;line-height:1.65;color:var(--muted)}
+
+details.ai-answer{background:rgba(74,158,255,.05);border:1px solid rgba(74,158,255,.2);border-radius:8px;padding:0;margin-bottom:12px;overflow:hidden}
+details.ai-answer summary{padding:10px 14px;cursor:pointer;font-size:.8rem;font-weight:700;color:var(--accent);list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.ai-answer summary::-webkit-details-marker{display:none}
+details.ai-answer summary::after{content:'▼';font-size:.7rem;transition:transform .2s}
+details.ai-answer[open] summary::after{transform:rotate(180deg)}
+details.ai-answer .answer-body{padding:12px 14px;border-top:1px solid rgba(74,158,255,.2);font-size:.83rem;line-height:1.7;color:#a8c4e0}
+
+/* In-class sentence input */
+.inclass-label{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.sentence-input{width:100%;background:rgba(0,0,0,.3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;color:var(--text);font-size:.88rem;line-height:1.5;resize:vertical;min-height:80px;transition:border-color .2s}
+.sentence-input:focus{outline:none;border-color:var(--accent)}
+.sentence-input.groupA:focus{border-color:var(--groupA-border)}
+.sentence-input.groupB:focus{border-color:var(--groupB-border)}
+.sentence-input.integ:focus{border-color:var(--integ-border)}
+
+/* instruction note */
+.note{font-size:.78rem;color:var(--muted);margin-top:6px;font-style:italic}
+
+/* Nav buttons */
+.text-nav{display:flex;justify-content:space-between;align-items:center;margin-top:24px}
+.nav-btn{background:#1e2a38;border:1px solid var(--border);color:var(--text);padding:9px 22px;border-radius:8px;cursor:pointer;font-size:.85rem;transition:background .2s}
+.nav-btn:hover:not(:disabled){background:var(--accent);border-color:var(--accent)}
+.nav-btn:disabled{opacity:.35;cursor:default}
+.progress-txt{font-size:.8rem;color:var(--muted)}
+
+@media(max-width:600px){
+  .passage-box{font-size:.8rem}
+  .group-card{padding:14px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1 class="en-text">Week 5: Poetical Books — Active Learning (A+B)</h1>
+    <h1 class="ko-text" style="display:none">5주차: 시가서 — 능동 학습 (A+B)</h1>
+    <small class="en-text">In-Class Collaborative | 5 Groups · A+B Format | MetaArchitect v6.5.0</small>
+    <small class="ko-text" style="display:none">수업 중 협동 | 5 그룹 · A+B 형식 | MetaArchitect v6.5.0</small>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+    <button class="lang-btn" id="btn-ko" onclick="setLang('ko')">한국어</button>
+  </div>
+</div>
+
+<div class="day-tabs">
+  <div class="day-tab active-tue" id="tab-tue" onclick="setDay('Tuesday')">
+    <span class="en-text">🕐 Tuesday — 5 Texts</span>
+    <span class="ko-text" style="display:none">🕐 화요일 — 5 본문</span>
+  </div>
+  <div class="day-tab" id="tab-fri" onclick="setDay('Friday')">
+    <span class="en-text">🕐 Friday — 5 Texts</span>
+    <span class="ko-text" style="display:none">🕐 금요일 — 5 본문</span>
+  </div>
+</div>
+
+<div class="group-nav" id="group-nav"></div>
+
+<div class="container">
+  <div id="text-panel"></div>
+  <div class="text-nav">
+    <button class="nav-btn" id="prev-btn" onclick="navigate(-1)" disabled>
+      ← <span class="en-text">Prev</span><span class="ko-text" style="display:none">이전</span>
+    </button>
+    <span class="progress-txt" id="progress-txt"></span>
+    <button class="nav-btn" id="next-btn" onclick="navigate(1)">
+      <span class="en-text">Next</span><span class="ko-text" style="display:none">다음</span> →
+    </button>
+  </div>
+</div>
+
+<script>
+const TEXTS = [{"day": "Tuesday", "group_num": 1, "ref_en": "Job 1:1–12", "ref_ko": "욥기 1:1-12", "title_en": "The Prologue — Ha-Satan's Wager", "title_ko": "프롤로그 — 하사탄의 내기", "passage_en": "There was a man in the land of Uz whose name was Job... Now there was a day when the sons of God came to present themselves before the LORD, and ha-satan also came among them. The LORD said to ha-satan, 'Have you considered my servant Job, that there is none like him on the earth?' Then ha-satan answered the LORD and said, 'Does Job fear God for nothing (הַחִנָּם)?'", "passage_ko": "우스 땅에 욥이라 불리는 사람이 있었으니... 하루는 하나님의 아들들이 야훼 앞에 서러 왔고 하사탄도 그들 가운데에 왔더라. 야훼께서 하사탄에게 이르시되, '네가 내 종 욥을 주의하여 보았느냐?' 하사탄이 대답하되, '욥이 어찌 까닭 없이(הַחִנָּם) 하나님을 경외하리이까?'", "A_q_en": "What is the literary function of the heavenly council scene (1:6–12) within Job's narrative structure? Focus on the spatial movement: WHERE does the challenge originate, and how does this shape what follows?", "A_q_ko": "욥기 서사 구조 안에서 천상 회의 장면(1:6-12)의 문학적 기능은 무엇입니까? 공간적 이동에 초점을 맞추세요: 도전은 어디서 시작되며, 이것이 이후를 어떻게 형성합니까?", "A_context_en": "Historical: the divine council (סוֹד יְהוָה) is common in ANE literature; ha-satan here is not a proper name but a title — 'the adversary/prosecutor.' Literary: the prologue operates as a frame that the reader knows but Job does not — creating dramatic irony throughout. Cultural: Collins: the wager is not about cruelty but about the nature of covenant love — is it relational or transactional?", "A_context_ko": "역사적: 신성 회의(סוֹד יְהוָה)는 고대 근동 문학에서 흔합니다; 하사탄은 고유명사가 아니라 직함 — '대적자/검사.' 문학적: 프롤로그는 독자는 알지만 욥은 모르는 틀로 작동합니다 — 전반에 걸쳐 극적 아이러니를 만듭니다. 문화적: 콜린스: 내기는 잔인함이 아니라 언약적 사랑의 본질에 관한 것입니다.", "A_ai_en": "The heavenly council scene establishes the cosmic stakes before Job's earthly suffering begins — creating a dramatic irony in which the reader holds knowledge that Job never possesses. The הַחִנָּם question positions the entire book: will Job's worship prove covenantal (love God for God's own sake) or transactional (love conditioned on blessing)?", "A_ai_ko": "천상 회의 장면은 욥의 지상적 고난이 시작되기 전에 우주적 내기를 확립합니다 — 독자는 욥이 결코 갖지 못하는 지식을 품게 됩니다. הַחִנָּם 질문이 책 전체를 자리매김합니다: 욥의 예배는 언약적(하나님 자체를 위해)인가 거래적(축복에 조건부)인가?", "B_q_en": "Case Study: A student who has been deeply faithful in church work experiences sudden academic failure. Their friends say, 'Perhaps there is sin you haven't confessed.' How does Job 1's prologue reframe the friends' theological logic? What is the hermeneutical move that the text demands?", "B_q_ko": "사례 연구: 교회 사역에 깊이 헌신해 온 학생이 갑작스러운 학업 실패를 경험합니다. 친구들이 말합니다: '고백하지 않은 죄가 있을 수 있어.' 욥기 1장 프롤로그는 친구들의 신학적 논리를 어떻게 재구성합니까? 본문이 요구하는 해석학적 이동은 무엇입니까?", "B_context_en": "The prologue exposes the friends' theology as structurally flawed before they even speak. The reader knows the truth (Job is blameless; the suffering is a cosmic test); Job does not. The hermeneutical demand: resist the retribution principle. Nicholson: covenant is not a vending machine. Formation question: What is the pastoral alternative to the friends' diagnosis?", "B_context_ko": "프롤로그는 친구들이 말하기도 전에 그들의 신학이 구조적으로 결함이 있음을 드러냅니다. 독자는 진실을 알지만(욥은 흠이 없다) 욥은 모릅니다. 해석학적 요구: 응보 원칙에 저항하라. 니콜슨: 언약은 자판기가 아닙니다.", "B_ai_en": "The prologue hermeneutically forecloses the friends' retribution theology before they articulate it — the reader knows Job is blameless. The text demands a move from transactional faith ('suffering signals sin') to relational covenant ('suffering does not define the relationship with God'). The formation application: presence without diagnosis is the pastoral alternative.", "B_ai_ko": "프롤로그는 친구들이 표현하기도 전에 그들의 응보 신학을 해석학적으로 봉쇄합니다. 본문은 거래적 신앙('고난은 죄를 신호한다')에서 관계적 언약('고난이 하나님과의 관계를 정의하지 않는다')으로의 이동을 요구합니다."}, {"day": "Tuesday", "group_num": 2, "ref_en": "Job 38:1–11", "ref_ko": "욥기 38:1-11", "title_en": "The Theophany — God Speaks from the Whirlwind", "title_ko": "신현 — 폭풍 속에서 하나님이 말씀하시다", "passage_en": "Then the LORD spoke to Job out of the storm. He said: 'Who is this that obscures my plans with words without knowledge? Brace yourself like a man; I will question you, and you shall answer me. Where were you when I laid the earth's foundation? Tell me, if you understand. Who marked off its dimensions? Surely you know!'", "passage_ko": "그 때에 야훼께서 폭풍 가운데에서 욥에게 말씀하셨다. '무지한 말로 내 뜻을 어둡게 하는 자가 누구냐? 너는 대장부처럼 허리를 묶고 내가 네게 묻는 것을 대답할지니라. 내가 땅의 기초를 놓을 때에 네가 어디 있었느냐? 네가 깨달아 알았거든 말할지니라. 누가 그것의 도량을 정하였는지 네가 아느냐?'", "A_q_en": "Analyze the rhetorical structure of Job 38:1–11. What is God NOT doing in this speech? What is God doing? Identify the spatial grammar: WHERE is Job positioned relative to creation's foundation?", "A_q_ko": "욥기 38:1-11의 수사학적 구조를 분석하세요. 하나님은 이 말씀에서 무엇을 하지 않으십니까? 무엇을 하십니까? 공간적 문법을 식별하세요: 창조의 기초에 대해 욥은 어디에 위치합니까?", "A_context_en": "Historical: theophany from a storm (סְעָרָה) is consistent with ANE divine appearance traditions (Ugaritic Baal). Literary: God answers with 77 rhetorical questions — not one answer to Job's questions. Collins: the answer is not an explanation but an encounter; the questions are not humiliating but reorienting. Spatial: Job is placed as creature, not litigant.", "A_context_ko": "역사적: 폭풍(סְעָרָה)에서의 신현은 고대 근동 신적 현현 전통과 일치합니다. 문학적: 하나님은 욥의 질문에 단 하나의 답도 없이 77개의 수사적 질문으로 응답합니다. 콜린스: 대답은 설명이 아니라 만남입니다. 공간적: 욥은 소송 당사자가 아닌 피조물로 위치합니다.", "A_ai_en": "God's speech reorients Job's WHERE without answering his WHY — placing him as creature before the Creator rather than litigant before a defendant. The rhetorical questions do not humiliate but reframe: the epistemological horizon of creaturely existence is revealed as the condition of all knowing, not a defect to be overcome.", "A_ai_ko": "하나님의 말씀은 욥의 WHY에 답하지 않고 WHERE를 재정향합니다 — 그를 피고 앞의 소송 당사자가 아닌 창조자 앞의 피조물로 위치시킵니다. 수사적 질문들은 모욕하지 않고 재구성합니다: 피조물 존재의 인식론적 지평선이 결함이 아닌 모든 인식의 조건으로 드러납니다.", "B_q_en": "Case Study: A theology student who has suffered a great loss says, 'If God is good, why won't he explain himself?' How does the theophany's logic (reorientation without explanation) function as a hermeneutical key for pastoral formation? Is God's silence in suffering the same as God's absence?", "B_q_ko": "사례 연구: 큰 상실을 겪은 신학생이 말합니다, '하나님이 선하시다면 왜 설명하지 않으실까요?' 신현의 논리(설명 없는 재정향)가 목회적 형성을 위한 해석학적 열쇠로 어떻게 기능합니까? 고난 속 하나님의 침묵이 하나님의 부재와 같습니까?", "B_context_en": "Nicholson: the theophany restores relational covenant without resolving the theodicy problem. God speaks — this is the answer. Not an explanation, but presence. Longman: Job's response (40:4 'I am unworthy') is not defeat but encounter. Formation: the formation guide who rushes to explanation enacts ↯ Premature Expulsion from the student's encounter with God.", "B_context_ko": "니콜슨: 신현은 신정론 문제를 해결하지 않고 관계적 언약을 회복합니다. 하나님이 말씀하십니다 — 이것이 대답입니다. 설명이 아니라 임재입니다. 롱맨: 욥의 반응(40:4 '내가 비천하오니')은 패배가 아니라 만남입니다.", "B_ai_en": "The theophany demonstrates that God's response to suffering is presence, not explanation — reorienting the sufferer's posture from litigant demanding answers to creature standing before mystery. For pastoral formation, this means the guide's task is not to resolve the 'why' but to accompany the person into the WHERE of encounter.", "B_ai_ko": "신현은 하나님의 고난에 대한 응답이 설명이 아닌 임재임을 보여줍니다 — 고난받는 자의 자세를 답을 요구하는 소송 당사자에서 신비 앞에 선 피조물로 재정향합니다."}, {"day": "Tuesday", "group_num": 3, "ref_en": "Psalm 22:1–11", "ref_ko": "시편 22:1-11", "title_en": "The Core Lament — My God, Why Have You Forsaken Me?", "title_ko": "핵심 탄식 — 나의 하나님, 어찌 나를 버리셨나이까?", "passage_en": "My God, my God, why have you forsaken me? Why are you so far from saving me, so far from my cries of anguish? My God, I cry out by day, but you do not answer, by night, but I find no rest. Yet you are enthroned as the Holy One... Our ancestors put their trust in you... they cried to you and were saved. But I am a worm and not a man, scorned by everyone, despised by the people.", "passage_ko": "나의 하나님, 나의 하나님, 어찌 나를 버리셨나이까? 어찌 나를 멀리하여 돕지 아니하옵시며 내 신음 소리를 듣지 아니하시나이까? 내 하나님이여 내가 낮에도 부르짖고 밤에도 잠잠하지 아니하오나 응답하지 아니하시나이다... 그러나 이스라엘의 찬송 중에 계시는 주여 당신은 거룩하시니이다... 나는 벌레요 사람이 아니라 사람의 비방거리요 백성의 조롱거리니이다.", "A_q_en": "Map Psalm 22's structural grammar. Identify the movement between invocation-complaint and address-trust. What is the grammatical function of the adversative 'Yet' (וְאַתָּה, v.3) and 'But' (וְאַתָּה, v.9) within the lament's spatial logic?", "A_q_ko": "시편 22편의 구조적 문법을 매핑하세요. 호소-탄식과 주소-신뢰 사이의 이동을 식별하세요. 탄식의 공간적 논리 안에서 역접어 '그러나'(וְאַתָּה, 3절)와 '그러나'(וְאַתָּה, 9절)의 문법적 기능은 무엇입니까?", "A_context_en": "Literary: the individual lament form (Gattung) = invocation, complaint, confession of trust, petition, vow of praise. The וְאַתָּה ('but you') holds the tension — addresses the contradiction between God's character (v.3: holy, enthroned) and God's apparent absence (v.1). Frevel: the lament does not resolve the contradiction; it holds it as address. Collins: Jesus prays v.1 on the cross — the psalm carries his prayer to v.22 through the resurrection.", "A_context_ko": "문학적: 개인 탄식 형식(가퉁) = 호소, 탄식, 신뢰 고백, 간구, 찬양 서원. 그러나(וְאַתָּה)는 긴장을 붙듭니다 — 하나님의 성품(3절: 거룩하시고 좌정하신)과 하나님의 명백한 부재(1절) 사이의 모순을 주소합니다. 프레벨: 탄식은 모순을 해결하지 않습니다; 주소로서 붙듭니다.", "A_ai_en": "Psalm 22's adversative 'Yet/But you' (וְאַתָּה) is the structural hinge that holds the lament in generative tension rather than collapse — the speaker simultaneously names God's absence and God's enthronement without resolving the contradiction. The spatial logic: the psalmist remains in address (speaking to God) even from the WHERE of abandonment.", "A_ai_ko": "시편 22편의 '그러나 당신은'(וְאַתָּה)은 탄식을 붕괴가 아닌 생성적 긴장 안에 붙드는 구조적 경첩입니다 — 화자는 모순을 해결하지 않고 하나님의 부재와 하나님의 좌정을 동시에 명명합니다. 공간적 논리: 시편 기자는 버려짐의 WHERE에서도 주소(하나님께 말함) 안에 머뭅니다.", "B_q_en": "Case Study: A Korean university student experiencing severe exam anxiety says, 'I pray every day but feel God has abandoned me.' How does Psalm 22's hermeneutical structure (lament as legitimate address, not loss of faith) reframe the student's experience? What formation response does the text generate?", "B_q_ko": "사례 연구: 극심한 시험 불안을 경험하는 한국 대학생이 말합니다: '매일 기도하지만 하나님이 나를 버리신 것 같아요.' 시편 22편의 해석학적 구조(탄식을 신앙 상실이 아닌 합법적 주소로)가 이 학생의 경험을 어떻게 재구성합니까?", "B_context_en": "Korean evangelical culture tends to interpret feelings of abandonment as evidence of spiritual failure rather than as lament prayer. Ps 22 reframes: feeling abandoned is not spiritual failure — it is the most ancient prayer in the Psalter. Formation: the student needs permission to lament, not instruction to praise. Ps 22 names what Korean worship culture often silences.", "B_context_ko": "한국 복음주의 문화는 버려진 느낌을 탄식 기도가 아닌 영적 실패의 증거로 해석하는 경향이 있습니다. 시 22편은 재구성합니다: 버려진 느낌은 영적 실패가 아닙니다 — 시편 안의 가장 오래된 기도입니다. 형성: 학생은 찬양 지침이 아니라 탄식할 허가가 필요합니다.", "B_ai_en": "Psalm 22 hermeneutically licenses lament as a form of faith, not its absence — the psalmist's 'why have you forsaken me' is address to God, not departure from God. For the Korean formation context, this creates permission to pray the darkness without spiritual shame, reframing abandonment-feeling as the oldest prayer in the Psalter.", "B_ai_ko": "시편 22편은 탄식을 신앙의 부재가 아닌 형태로 해석학적으로 허가합니다 — 시편 기자의 '어찌 나를 버리셨나이까'는 하나님으로부터의 이탈이 아니라 하나님께 드리는 주소입니다."}, {"day": "Tuesday", "group_num": 4, "ref_en": "Psalm 23", "ref_ko": "시편 23편", "title_en": "Trust in the Valley — The LORD is My Shepherd", "title_ko": "골짜기 안의 신뢰 — 야훼는 나의 목자", "passage_en": "The LORD is my shepherd, I lack nothing. He makes me lie down in green pastures, he leads me beside quiet waters, he refreshes my soul. He guides me along the right paths for his name's sake. Even though I walk through the darkest valley, I will fear no evil, for you are with me; your rod and your staff, they comfort me.", "passage_ko": "야훼는 나의 목자시니 내게 부족함이 없으리로다. 그가 나를 푸른 풀밭에 누이시며 쉴 만한 물 가로 인도하시는도다. 내 영혼을 소생시키시고 자기 이름을 위하여 의의 길로 인도하시는도다. 내가 사망의 음침한 골짜기로 다닐지라도 해를 두려워하지 않음은 주께서 나와 함께 하심이라.", "A_q_en": "Analyze the spatial grammar of Psalm 23. Identify the movement through three WHEREs: (1) green pastures/still waters, (2) darkest valley, (3) table/house. What is the grammatical significance of the verb 'walk through' (אֶעֱבֹר, v.4) vs. 'dwell' (וְשַׁכַנְתִּי, v.6)? What does this reveal about Transitional Space?", "A_q_ko": "시편 23편의 공간적 문법을 분석하세요. 세 가지 WHERE를 통한 이동을 식별하세요: (1) 푸른 풀밭/쉴 만한 물, (2) 음침한 골짜기, (3) 상/집. v.4의 동사 '다닐지라도'(אֶעֱבֹר)와 v.6의 '거하리로다'(וְשַׁכַנְתִּי)의 문법적 중요성은 무엇입니까?", "A_context_en": "Literary: Ps 23 is not a static comfort psalm but a movement psalm — three spatial stages. The key verbs: אֶעֱבֹר ('I walk through') is motion through the valley, not settlement. Covenantal: עִמָּדִי (immadi, 'with me') names covenantal accompaniment, not rescue. The 'valley of the shadow of death' (צַלְמָוֶת) is Transitional Space — God does not remove it but walks it with the psalmist.", "A_context_ko": "문학적: 시 23편은 정적 위로 시가 아니라 이동 시입니다 — 세 가지 공간적 단계. 핵심 동사: אֶעֱבֹר('다닐지라도')는 골짜기에서의 정착이 아닌 이동입니다. 언약적: עִמָּדִי(임마디, '나와 함께')는 구출이 아닌 언약적 동행을 명명합니다. 골짜기(צַלְמָוֶת)는 전환 공간입니다.", "A_ai_en": "Psalm 23's spatial grammar reveals a formation theology: the darkest valley is not bypassed but traversed — אֶעֱבֹר ('walk through') is motion, not stasis. God's covenantal presence (עִמָּדִי, 'with me') accompanies the traveler through Transitional Space rather than rescuing them from it. The telos is 'dwelling' (v.6) — but only after the valley.", "A_ai_ko": "시편 23편의 공간적 문법은 형성 신학을 드러냅니다: 음침한 골짜기는 우회되지 않고 통과됩니다 — אֶעֱבֹר('다닐지라도')는 정지가 아닌 이동입니다. 하나님의 언약적 임재(עִמָּדִי, '나와 함께')는 전환 공간에서 구출하지 않고 동행합니다.", "B_q_en": "Case Study: A church counselor tells a grieving family, 'God will get you through this quickly — just trust.' How does Psalm 23's hermeneutic of covenantal accompaniment (walking-with, not rescue-from) challenge this pastoral approach? What does the text generate as a formation alternative?", "B_q_ko": "사례 연구: 교회 상담자가 슬픔에 잠긴 가족에게 말합니다: '하나님이 이것을 빨리 통과시켜 주실 거예요 — 그냥 신뢰하세요.' 시편 23편의 언약적 동행의 해석학(구출-로부터가 아닌 함께-걸음)이 이 목회적 접근에 어떻게 도전합니까?", "B_context_en": "The pastor's promise ('get through this quickly') projects speed onto the valley — but the text promises neither speed nor removal. עִמָּדִי names presence through the duration. Rushing the valley enacts ↯ Premature Expulsion. Formation alternative: 'I will walk this valley with you as long as it takes' mirrors Ps 23's grammar more faithfully.", "B_context_ko": "목사의 약속('빨리 통과시켜 주실 거예요')은 골짜기에 속도를 투영합니다 — 그러나 본문은 속도도 제거도 약속하지 않습니다. עִמָּדִי는 기간을 통한 임재를 명명합니다. 골짜기를 서두르는 것은 ↯ 조기 추방을 실행합니다.", "B_ai_en": "Psalm 23 hermeneutically demands covenantal accompaniment — the promise is 'I am with you' (עִמָּדִי), not 'I will get you out quickly.' The pastoral application is presence through the duration of the valley rather than speed of resolution. Any approach that rushes lament toward resolution enacts ↯ Premature Expulsion from the very space where formation occurs.", "B_ai_ko": "시편 23편은 언약적 동행을 해석학적으로 요구합니다 — 약속은 '나와 함께 있다'(עִמָּדִי)이지 '빨리 꺼내 줄게'가 아닙니다. 목회적 적용은 해결의 속도가 아닌 골짜기의 기간을 통한 임재입니다."}, {"day": "Tuesday", "group_num": 5, "ref_en": "Proverbs 1:1–7, 20–33", "ref_ko": "잠언 1:1-7, 20-33", "title_en": "Lady Wisdom's Call — The Fear of the LORD", "title_ko": "지혜 여인의 부름 — 야훼 경외", "passage_en": "The fear of the LORD is the beginning of wisdom (1:7)... Out in the open wisdom calls aloud, she raises her voice in the public square; on top of the wall she cries out, at the city gate she makes her speech: 'How long will you who are simple love your simple ways? How long will mockers delight in mockery and fools hate knowledge?... Since they hated knowledge and did not choose to fear the LORD... they will eat the fruit of their ways.'", "passage_ko": "야훼를 경외하는 것이 지식의 근본이거늘(1:7)... 지혜가 길거리에서 부르며 광장에서 소리를 높이며 시끄러운 길 머리에서 소리를 지르며 성문 어귀와 성중에서 그 소리를 발하여 이르되: '너희 어리석은 자들은 어리석음을 좋아하며 거만한 자들은 거만을 기뻐하며 미련한 자들은 지식을 미워하니 어느 때까지 하겠느냐?... 그들이 지식을 미워하며 야훼 경외하기를 선택하지 아니하였음이니라.'", "A_q_en": "Where does Lady Wisdom call from (1:20–21)? Analyze the spatial grammar: the public square, the city gate, the noisy street. What is the significance of wisdom's location? Is this a private or public epistemology? How does יִרְאַת יְהוָה (yir'at YHWH, 1:7) function structurally — is it the first step or the foundational orientation?", "A_q_ko": "지혜 여인은 어디서 부릅니까(1:20-21)? 공간적 문법을 분석하세요: 광장, 성문 어귀, 시끄러운 길. 지혜의 위치의 중요성은 무엇입니까? 이것은 사적 또는 공적 인식론입니까? יִרְאַת יְהוָה(야훼 경외, 1:7)는 구조적으로 어떻게 기능합니까 — 첫 번째 단계입니까, 아니면 기반적 방향입니까?", "A_context_en": "Historical: Lady Wisdom (חָכְמוֹת) is personified as a woman calling in public space — unusual in patriarchal ANE. Literary: Collins identifies three figures: Lady Wisdom (chs. 1–9), the Strange/Foreign Woman (2:16–19; 7), and the Capable Woman (31). יִרְאַת יְהוָה is not step 1 before wisdom; it is the epistemological posture that makes wisdom perception possible (Longman).", "A_context_ko": "역사적: 지혜 여인(חָכְמוֹת)은 공적 공간에서 부르는 여성으로 의인화됩니다 — 가부장적 고대 근동에서 특이함. 문학적: 콜린스는 세 인물을 식별합니다: 지혜 여인(1-9장), 이방 여인(2:16-19; 7장), 현숙한 여인(31장). 야훼 경외는 지혜 이전의 1단계가 아닙니다; 지혜 인식을 가능하게 하는 인식론적 자세입니다(롱맨).", "A_ai_en": "Lady Wisdom calls from the most public spaces — market, gate, street — establishing wisdom as inherently public and communal, not private. The structural position of יִרְאַת יְהוָה (1:7) is not a prerequisite chronologically but an epistemological foundation: the relational orientation toward the Creator that makes perception of creation's moral order possible at all.", "A_ai_ko": "지혜 여인은 시장, 성문, 거리의 가장 공적인 공간에서 부릅니다 — 지혜를 사적이 아닌 본질적으로 공적이고 공동체적인 것으로 확립합니다. יִרְאַת יְהוָה(1:7)의 구조적 위치는 시간적 선제 조건이 아니라 인식론적 기반입니다.", "B_q_en": "Case Study: A Handong student says, 'I study the Bible to get good grades and please my parents.' How does Proverbs' wisdom epistemology (יִרְאַת יְהוָה as relational posture, not instrumental means) challenge this formation? What is the hermeneutical intervention the text demands?", "B_q_ko": "사례 연구: 한동 학생이 말합니다: '좋은 성적을 받고 부모님을 기쁘게 하려고 성경을 공부해요.' 잠언의 지혜 인식론(수단이 아닌 관계적 자세로서의 야훼 경외)이 이 형성에 어떻게 도전합니까? 본문이 요구하는 해석학적 개입은 무엇입니까?", "B_context_en": "The student's formation is transactional (Bible study → grades/parental approval). Proverbs demands a reorientation: wisdom is not instrumental but relational — the fear of the LORD is the posture toward the Creator that generates seeing (not achieving). Coogan: the fool (כְּסִיל) is not immoral but non-attending — he does not pay attention to creation's relational patterns. Formation question: What is the difference between studying the Bible for God and studying for outcomes?", "B_context_ko": "학생의 형성은 거래적입니다(성경 공부 → 성적/부모 승인). 잠언은 재정향을 요구합니다: 지혜는 수단적이 아니라 관계적입니다 — 야훼 경외는 성취가 아닌 봄(seeing)을 생성하는 창조자를 향한 자세입니다. 형성 질문: 하나님을 위한 성경 공부와 결과를 위한 공부의 차이는 무엇입니까?", "B_ai_en": "Proverbs' hermeneutical intervention: wisdom cannot be instrumentalized without becoming folly (כְּסִיל). The fear of the LORD is the relational reorientation that transforms the student from outcome-seeker to wisdom-perceiver. For Korean formation: it reframes 입시 success from the goal of learning to a possible fruit of it — but not the measure.", "B_ai_ko": "잠언의 해석학적 개입: 지혜는 도구화될 수 없으며 그렇게 되면 어리석음(כְּסִיל)이 됩니다. 야훼 경외는 학생을 결과-탐구자에서 지혜-인식자로 변환시키는 관계적 재정향입니다."}, {"day": "Friday", "group_num": 1, "ref_en": "Psalm 88", "ref_ko": "시편 88편", "title_en": "The Unanswered Lament — Darkness Is My Closest Friend", "title_ko": "응답받지 못한 탄식 — 어둠이 나의 가장 가까운 친구", "passage_en": "LORD, you are the God who saves me; day and night I cry out to you... For my soul is full of trouble and my life draws near to death... I am set apart with the dead... You have taken from me my closest friends and have made me repulsive to them. I am confined and cannot escape; my eyes are dim with grief. I call to you, LORD, every day; I spread out my hands to you... Darkness is my closest friend.", "passage_ko": "야훼 내 구원의 하나님이여 내가 주야로 주 앞에서 부르짖었사오니... 나의 영혼에 재난이 가득하며 내 생명은 스올에 가까왔사오니... 나는 죽은 자처럼 자유롭지 못한 신세가 되었으며... 주는 내가 가장 아끼는 친구들을 내게서 떼어 놓으시고... 어둠이 나의 가장 가까운 친구가 되었나이다.", "A_q_en": "Psalm 88 is the only psalm in the Psalter that ends with no resolution, no vow of praise, no turn. Analyze the structural anomaly. What is the literary function of this 'failed' ending? What does the final word 'darkness' (מַחְשַׁכִּים) perform within the Psalter's formation curriculum?", "A_q_ko": "시편 88편은 시편 전체에서 해결 없이, 찬양 서원 없이, 전환 없이 끝나는 유일한 시편입니다. 구조적 이상을 분석하세요. 이 '실패한' 결말의 문학적 기능은 무엇입니까? 시편의 형성 교육과정 안에서 마지막 단어 '어둠'(מַחְשַׁכִּים)은 무엇을 수행합니까?", "A_context_en": "Literary: the individual lament form is broken — the expected vow of praise never comes. Frevel: this is not a failed psalm; it is the most honest psalm. Its place in Book III (Ps 73–89, the exile crisis section) is theologically deliberate. Collins: Ps 88 protects the space of those for whom the turn has not yet come. Formation: formation guides who insist Ps 88 must become Ps 150 enact ↯ Premature Expulsion.", "A_context_ko": "문학적: 개인 탄식 형식이 깨집니다 — 예상된 찬양 서원이 결코 오지 않습니다. 프레벨: 이것은 실패한 시편이 아닙니다; 가장 정직한 시편입니다. 3권(시 73-89, 유배 위기 섹션)에서의 위치는 신학적으로 의도적입니다. 콜린스: 시 88편은 아직 전환이 오지 않은 자들을 위한 공간을 보호합니다.", "A_ai_en": "Psalm 88's unresolved ending is not a structural failure but the Psalter's most honest protection of those whose darkness has not yet lifted. The final word 'darkness' (מַחְשַׁכִּים) performs liturgical permission — it tells every sufferer: your darkness is legitimate speech before God. Within the formation curriculum, Ps 88 names what the arc requires: you cannot arrive at Ps 150 without passing through Ps 88.", "A_ai_ko": "시편 88편의 해결되지 않은 결말은 구조적 실패가 아니라 아직 어둠이 걷히지 않은 자들을 위한 시편의 가장 정직한 보호입니다. 마지막 단어 '어둠'(מַחְשַׁכִּים)은 예전적 허가를 수행합니다 — 모든 고난받는 자에게 말합니다: 당신의 어둠은 하나님 앞에서 합법적인 언어입니다.", "B_q_en": "Case Study: A Korean church worship leader insists the congregation sing praise songs even during a period of collective grief after a tragedy. How does Psalm 88's hermeneutical function (protecting unresolved darkness as legitimate liturgy) challenge this practice? What would a formation-faithful alternative look like?", "B_q_ko": "사례 연구: 한국 교회 예배 리더가 비극 이후 집단적 슬픔의 시기에도 회중에게 찬양 노래를 부르도록 고집합니다. 시편 88편의 해석학적 기능(미해결된 어둠을 합법적 예전으로 보호)이 이 관행에 어떻게 도전합니까? 형성에 충실한 대안은 어떤 모습일까요?", "B_context_en": "The worship leader enacts ✗ Closed Womb — refusing to allow the lament to gestate. Forced praise in grief is ↯ Premature Expulsion from the congregation's own formation process. Ps 88's hermeneutical mandate: the church must maintain liturgical space for those who cannot yet praise. Formation alternative: incorporate Ps 88 into corporate worship alongside Ps 150.", "B_context_ko": "예배 리더는 ✗ 닫힌 모태를 실행합니다 — 탄식이 잉태되는 것을 거부합니다. 슬픔 중의 강요된 찬양은 회중 자신의 형성 과정에서의 ↯ 조기 추방입니다. 시 88편의 해석학적 명령: 교회는 아직 찬양할 수 없는 자들을 위한 예전적 공간을 유지해야 합니다.", "B_ai_en": "Psalm 88 hermeneutically demands that the church maintain liturgical space for unresolved grief — forcing praise on mourners is ↯ Premature Expulsion from the formation space the text deliberately protects. A formation-faithful worship practice incorporates Ps 88 alongside Ps 150, refusing to close the womb of collective lament before it has completed its gestation.", "B_ai_ko": "시편 88편은 교회가 미해결된 슬픔을 위한 예전적 공간을 유지할 것을 해석학적으로 요구합니다 — 애도하는 자들에게 찬양을 강요하는 것은 본문이 의도적으로 보호하는 형성 공간에서의 ↯ 조기 추방입니다."}, {"day": "Friday", "group_num": 2, "ref_en": "Proverbs 8:22–31", "ref_ko": "잠언 8:22-31", "title_en": "Wisdom's Pre-Creation Address — I Was There at the Beginning", "title_ko": "지혜의 창조 이전 주소 — 나는 태초에 있었다", "passage_en": "The LORD brought me forth as the first of his works, before his deeds of old; I was formed long ages ago, at the very beginning, when the world came to be... I was there when he set the heavens in place... Then I was constantly at his side. I was filled with delight day after day, rejoicing always in his presence, rejoicing in his whole world and delighting in humankind.", "passage_ko": "야훼께서 그 조화의 시작 곧 태초에 일하시기 전에 나를 가지셨으며 만세 전부터, 태초부터, 땅이 생기기 전부터 내가 세움을 받았나니... 그가 하늘을 지으시며 궁창을 해면에 두르실 때에 내가 거기 있었고... 나는 그 곁에 있어서 창조자가 되어 날마다 그의 기뻐하신 바가 되었으며 항상 그 앞에서 즐거워하였으며 사람이 거처할 땅에서 즐거워하며 인자들을 기뻐하였느니라.", "A_q_en": "What is the ontological status of Wisdom in Prov 8:22–31? Analyze the key verb in v.22: קָנָה (qanah) — 'brought forth/created/possessed.' What is at stake exegetically in whether Wisdom is 'created' or 'possessed'? How does Wisdom's presence at creation (v.30: אָמוֹן, 'craftsman/beside') function in Proverbs' theology?", "A_q_ko": "잠언 8:22-31에서 지혜의 존재론적 지위는 무엇입니까? v.22의 핵심 동사를 분석하세요: קָנָה(카나) — '낳다/창조하다/소유하다.' 지혜가 '창조된' 것인지 '소유된' 것인지가 주석적으로 왜 중요합니까? 창조 시 지혜의 임재(v.30: אָמוֹן, '장인/곁에')는 잠언 신학에서 어떻게 기능합니까?", "A_context_en": "Historical: Prov 8 was the center of the Arian controversy (Arius used קָנָה to argue Christ/Wisdom is 'created'). Collins: the text is pre-Christian; its primary concern is establishing wisdom as creation's structural principle, not as a person. Literary: אָמוֹן (v.30) is debated — 'craftsman' (skilled assistant) or 'nursling' (delighted child). The personification of wisdom as creation's joyful witness is the theological core.", "A_context_ko": "역사적: 잠 8장은 아리우스 논쟁의 중심이었습니다(아리우스는 קָנָה를 사용하여 그리스도/지혜가 '창조되었다'고 주장). 콜린스: 본문은 기독교 이전이며; 주된 관심은 지혜를 인격이 아닌 창조의 구조적 원리로 확립하는 것입니다. 문학적: אָמוֹן(v.30)은 논쟁 중 — '장인'(숙련된 조수) 또는 '젖먹이'(기쁜 아이).", "A_ai_en": "Proverbs 8:22–31 positions wisdom as creation's structural principle present from before the world — not merely a human skill but the relational grammar woven into creation itself. Whether אָמוֹן is 'craftsman' or 'delighted child,' the theological core is the same: wisdom participates joyfully in creation's making and delights in humankind as its telos.", "A_ai_ko": "잠언 8:22-31은 지혜를 세계 이전부터 임재한 창조의 구조적 원리로 위치시킵니다 — 단순한 인간 기술이 아니라 창조 자체에 짜인 관계적 문법. אָמוֹן이 '장인'이든 '기쁜 아이'이든 신학적 핵심은 같습니다: 지혜는 창조의 만들기에 기쁘게 참여하고 인류를 그 텔로스로 기뻐합니다.", "B_q_en": "Case Study: A student pursuing engineering says, 'My technical skills have nothing to do with my faith — they're separate domains.' How does Proverbs 8's wisdom-at-creation theology challenge the sacred/secular divide? What hermeneutical move does the text demand?", "B_q_ko": "사례 연구: 공학을 전공하는 학생이 말합니다: '제 기술적 능력은 제 신앙과 아무 관련이 없어요 — 별개의 영역이에요.' 잠언 8장의 창조 시 지혜 신학이 성/속의 분리에 어떻게 도전합니까? 본문이 요구하는 해석학적 이동은 무엇입니까?", "B_context_en": "Prov 8 establishes wisdom as the structural principle of creation — not a religious add-on but the grammar of reality. The engineer's technical skill, if pursued with the relational posture of יִרְאַת יְהוָה, participates in wisdom's creative delight. Frevel: the dichotomy between 'sacred' and 'secular' knowledge is a post-Enlightenment error; Proverbs knows no such division.", "B_context_ko": "잠 8장은 지혜를 종교적 추가물이 아닌 창조의 구조적 원리로 확립합니다. 야훼 경외의 관계적 자세로 추구된다면 엔지니어의 기술적 기술은 지혜의 창조적 기쁨에 참여합니다. 프레벨: '거룩한'과 '세속적' 지식의 이분법은 계몽주의 이후의 오류입니다; 잠언은 그러한 분리를 모릅니다.", "B_ai_en": "Proverbs 8 hermeneutically dismantles the sacred/secular divide — wisdom was present at creation's making, delighting in the structures of the world itself. The engineer's technical skill, pursued with יִרְאַת יְהוָה as its epistemological posture, is not separate from faith but is one of the forms wisdom takes in the world. Formation: vocation is wisdom embodied.", "B_ai_ko": "잠언 8장은 성/속 분리를 해석학적으로 해체합니다 — 지혜는 창조의 만들기에 임재했으며 세계 자체의 구조에서 기뻐했습니다. 야훼 경외를 인식론적 자세로 삼아 추구된 엔지니어의 기술적 기술은 신앙과 분리된 것이 아닙니다. 형성: 소명은 구현된 지혜입니다."}, {"day": "Friday", "group_num": 3, "ref_en": "Ecclesiastes 1:1–11", "ref_ko": "전도서 1:1-11", "title_en": "Hebel of Hebels — The Opening Declaration", "title_ko": "헛되고 헛됨 — 개막 선언", "passage_en": "'Meaningless! Meaningless!' says the Teacher. 'Utterly meaningless! Everything is meaningless.' What do people gain from all their labors at which they toil under the sun? Generations come and generations go, but the earth remains forever... There is no remembrance of former things; neither will there be any remembrance of things that are to come with those who come after.", "passage_ko": "전도자가 이르되 헛되고 헛되며 헛되고 헛되니 모든 것이 헛되도다. 사람이 해 아래에서 수고하는 모든 수고가 자기에게 무엇이 유익한가? 한 세대는 가고 한 세대는 오되 땅은 영원히 있도다... 이전 세대들이 기억됨이 없으니 장래 세대도 그 후 세대들과 함께 기억됨이 없으리라.", "A_q_en": "Analyze Qohelet's method in 1:1–11. What evidence does he deploy? What is the semantic range of הֶבֶל (hebel) — how does the vapor/breath image work spatially? Identify the structural argument: Is Qohelet saying 'nothing matters' or something more precise? What is 'under the sun' (תַּחַת הַשֶּׁמֶשׁ) as a spatial-epistemological claim?", "A_q_ko": "1:1-11에서 코헬렛의 방법을 분석하세요. 그가 어떤 증거를 배치합니까? הֶבֶל(헤벨)의 의미론적 범위는 무엇입니까 — 증기/숨결 이미지는 공간적으로 어떻게 작동합니까? 구조적 논증을 식별하세요: 코헬렛은 '아무것도 중요하지 않는다'고 말하는 것입니까, 아니면 더 정확한 무언가를 말하는 것입니까? '해 아래'(תַּחַת הַשֶּׁמֶשׁ)는 공간-인식론적 주장으로서 무엇입니까?", "A_context_en": "Collins: Qohelet is a rigorous empiricist — he tests claims against observation. הֶבֶל = vapor: real, present, but ungaspable. The spatial metaphor 'under the sun' (29 times) = the epistemological condition of creaturely existence, not atheism. Coogan: the frame structure (1:1; 12:9–14) places Qohelet's observations inside canonical boundaries without erasing them.", "A_context_ko": "콜린스: 코헬렛은 엄격한 경험주의자입니다 — 관찰에 대해 주장을 검증합니다. הֶבֶל = 증기: 실재하지만 붙잡을 수 없음. 공간적 은유 '해 아래'(29회) = 무신론이 아닌 피조물 존재의 인식론적 조건. 쿠건: 틀 구조(1:1; 12:9-14)는 코헬렛의 관찰을 지우지 않고 정경적 경계 안에 위치시킵니다.", "A_ai_en": "Qohelet's method is empirical observation, not nihilism: הֶבֶל (vapor) names something real but ungaspable, present but untraceable. 'Under the sun' is a spatial-epistemological marker for creaturely existence — we observe from a bounded horizontal plane. The claim is not 'nothing matters' but 'the system cannot be fully grasped from where we stand.'", "A_ai_ko": "코헬렛의 방법은 허무주의가 아닌 경험적 관찰입니다: הֶבֶל(증기)은 실재하지만 붙잡을 수 없는 것, 임재하지만 추적할 수 없는 것을 명명합니다. '해 아래'는 피조물 존재를 위한 공간-인식론적 표지입니다 — 우리는 경계 지워진 수평 평면에서 관찰합니다. 주장은 '아무것도 중요하지 않는다'가 아니라 '우리가 서 있는 곳에서 체계를 완전히 붙잡을 수 없다'입니다.", "B_q_en": "Case Study: A student experiencing burnout after years of 입시 preparation says, '다 헛된 것이야 — everything is meaningless.' How does Ecclesiastes' precise hermeneutic of hebel (ungaspable, not meaningless) reframe this student's experience? Is this ✗ Frozen Space or Qohelet's creaturely honesty?", "B_q_ko": "사례 연구: 수년간 입시 준비 후 번아웃을 경험하는 학생이 말합니다: '다 헛된 것이야.' 헤벨의 정확한 해석학(무의미한이 아닌 붙잡을 수 없는)이 이 학생의 경험을 어떻게 재구성합니까? 이것은 ✗ 동결 공간입니까, 아니면 코헬렛의 피조물적 정직함입니까?", "B_context_en": "Diagnostic distinction: Qohelet's hebel is accompanied by continued engagement (eating, planting, teaching). ✗ Frozen Space is paralysis — refusing to act because the horizon is bounded. The student's burnout may be legitimate creaturely honesty (the 입시 system cannot deliver what it promises) or Frozen Space (using hebel to justify inaction). Formation guide: ask whether the student is still eating (9:7) or has stopped entirely.", "B_context_ko": "진단적 구분: 코헬렛의 헤벨은 지속적인 참여(먹기, 심기, 가르치기)와 함께합니다. ✗ 동결 공간은 마비 — 지평선이 경계 지워졌기 때문에 행동을 거부하는 것. 학생의 번아웃은 합법적인 피조물적 정직함(입시 체계는 약속한 것을 전달할 수 없다)이거나 동결 공간(헤벨을 사용하여 비행동을 정당화하는 것)일 수 있습니다.", "B_ai_en": "Ecclesiastes hermeneutically distinguishes between creaturely honesty (naming hebel while continuing to eat, plant, teach) and ✗ Frozen Space (using hebel as a reason for paralysis). The formation intervention: Qohelet's '다 헛되다' is not an excuse to stop but a reorientation — the system cannot satisfy, so act from God's prior approval (9:7) rather than from the system's promise.", "B_ai_ko": "전도서는 피조물적 정직함(헤벨을 명명하면서 먹고 심고 가르치기를 계속함)과 ✗ 동결 공간(헤벨을 마비의 이유로 사용함)을 해석학적으로 구분합니다."}, {"day": "Friday", "group_num": 4, "ref_en": "Ecclesiastes 3:1–15", "ref_ko": "전도서 3:1-15", "title_en": "The Time Poem — Eternity in the Human Heart", "title_ko": "때의 시 — 인간 마음 속의 영원", "passage_en": "There is a time for everything, and a season for every activity under the heavens: a time to be born and a time to die... He has made everything beautiful in its time. He has also set eternity in the human heart; yet no one can fathom what God has done from beginning to end. I know that there is nothing better for people than to be happy and to do good while they live.", "passage_ko": "범사에 기한이 있고 천하 만사가 다 때가 있나니: 날 때가 있고 죽을 때가 있으며... 하나님이 모든 것을 지으시되 때를 따라 아름답게 하셨고 또 사람들에게는 영원을 사모하는 마음을 주셨느니라. 그러나 하나님이 하시는 일의 시종을 사람으로 측량할 수 없게 하셨도다. 사람들이 사는 동안에 기뻐하며 선을 행하는 것보다 더 나은 것이 없는 줄을 내가 알았고.", "A_q_en": "Analyze the structural logic of Eccl 3:1–15. What do the 14 antithetical pairs (vv.1–8) establish? Then what is the theological claim of v.11: God has set 'eternity' (עֹלָם, olam) in the human heart — but no one can fathom God's work? What is the gap the text identifies? How does this gap function in Qohelet's epistemology?", "A_q_ko": "전도서 3:1-15의 구조적 논리를 분석하세요. 14개의 대조 쌍(1-8절)은 무엇을 확립합니까? 그 다음 v.11의 신학적 주장은: 하나님이 인간 마음에 '영원'(עֹלָם, 올람)을 주셨지만 — 아무도 하나님의 일을 측량할 수 없다? 본문이 식별하는 간격은 무엇입니까? 이 간격은 코헬렛의 인식론에서 어떻게 기능합니까?", "A_context_en": "Literary: the poem's 14 antithetical pairs establish that all human activity has its proper moment — neither time nor activity is random. V.11's gap: God places eternity-longing (עֹלָם) in human hearts, giving us the sense that there is MORE — but does not give us the capacity to access it. Collins: this is not cruelty but the condition of creaturely existence. The gap is permanent, not provisional.", "A_context_ko": "문학적: 시의 14개 대조 쌍은 모든 인간 활동이 적절한 순간을 가진다는 것을 확립합니다. v.11의 간격: 하나님은 인간 마음에 영원에 대한 갈망(עֹלָם)을 주시고 더 있다는 감각을 주시지만 — 그것에 접근하는 능력은 주시지 않습니다. 콜린스: 이것은 잔인함이 아니라 피조물 존재의 조건입니다.", "A_ai_en": "Ecclesiastes 3 establishes the human epistemological condition: we are wired for eternity (עֹלָם in our hearts) but bounded by creatureliness (cannot fathom God's full work). The 14 pairs establish creation's temporal order; v.11 names the gap between our longing for totality and our creaturely access. This gap is not a defect — it is the structural condition that makes the fear of God necessary.", "A_ai_ko": "전도서 3장은 인간의 인식론적 조건을 확립합니다: 우리는 영원을 위해 설계되었지만(마음 속 עֹלָם) 피조물성에 의해 경계 지워집니다(하나님의 완전한 일을 측량할 수 없음). 14개 쌍은 창조의 시간적 질서를 확립합니다; v.11은 전체성에 대한 우리의 갈망과 피조물적 접근 사이의 간격을 명명합니다.", "B_q_en": "Case Study: A graduate student says, 'I have achieved everything I set out to do academically — but I feel strangely empty.' How does Ecclesiastes 3:11's theology (eternity-longing in human hearts that cannot be satisfied by creaturely achievement) hermeneutically reframe this experience? What formation response does the text generate?", "B_q_ko": "사례 연구: 대학원생이 말합니다: '학문적으로 설정한 모든 것을 이루었지만 — 이상하게 공허감이 느껴집니다.' 전도서 3:11의 신학(피조물적 성취로는 만족될 수 없는 인간 마음 속의 영원에 대한 갈망)이 이 경험을 해석학적으로 어떻게 재구성합니까?", "B_context_en": "The student's experience is Qohelet's point: creaturely achievement cannot satisfy the עֹלָם-longing in the human heart. This is not pathology but the structural condition of imago Dei. Nicholson: the emptiness is covenantal — it names the God-shaped space that achievement cannot fill. Formation response: the text doesn't offer achievement as the solution; it offers fear of God (3:14) and bounded joy in the present (3:12–13).", "B_context_ko": "학생의 경험이 코헬렛의 요점입니다: 피조물적 성취는 인간 마음의 עֹלָם 갈망을 만족시킬 수 없습니다. 이것은 병리가 아니라 하나님의 형상의 구조적 조건입니다. 니콜슨: 공허함은 언약적입니다 — 성취가 채울 수 없는 하나님 형상의 공간을 명명합니다.", "B_ai_en": "Ecclesiastes 3:11 hermeneutically reframes the student's emptiness: the eternity-longing (עֹלָם) planted in human hearts cannot be satisfied by academic achievement — not because the achievement was wrong but because the achievement was creaturely and the longing is oriented toward the Creator. Formation response: bounded joy in present good (3:12–13) as reception of what God has given, not grasping for what lies beyond the horizon.", "B_ai_ko": "전도서 3:11은 학생의 공허감을 해석학적으로 재구성합니다: 인간 마음에 심어진 영원에 대한 갈망(עֹלָם)은 학문적 성취로 만족될 수 없습니다 — 성취가 잘못되었기 때문이 아니라 성취는 피조물적이고 갈망은 창조자를 향해 있기 때문입니다."}, {"day": "Friday", "group_num": 5, "ref_en": "Song of Songs 8:6–7", "ref_ko": "아가서 8:6-7", "title_en": "The Flame of Yah — Formation Permanence Sealed", "title_ko": "야훼의 불꽃 — 봉인된 형성 영속성", "passage_en": "Place me like a seal over your heart, like a seal on your arm; for love is as strong as death, its jealousy unyielding as the grave. It burns like blazing fire, like a mighty flame. (שַׁלְהֶבֶתְיָה — the very flame of Yah) Many waters cannot quench love; rivers cannot sweep it away. If one were to give all the wealth of one's house for love, it would be utterly scorned.", "passage_ko": "너는 나를 인장 같이 마음에 품고 도장 같이 팔에 두라. 사랑은 죽음같이 강하고 질투는 스올같이 잔인하며 불길같이 일어나니 그 기세가 야훼의 불꽃(שַׁלְהֶבֶתְיָה)이라. 많은 물도 이 사랑을 끌 수 없고 홍수라도 삼키지 못하나니 사람이 그 온 가산을 다 주고 사랑과 바꾸려 할지라도 오히려 멸시를 받으리라.", "A_q_en": "This is the only explicit reference to God (יָה, Yah) in the entire Song of Songs. Analyze the compound word שַׁלְהֶבֶתְיָה: שַׁלְהֶבֶת (flame/blaze) + יָה (abbreviated divine name). What is the literary and theological function of placing the divine name HERE, at 8:6, after seven chapters without it? What does this word do to the text's entire preceding argument?", "A_q_ko": "이것은 아가서 전체에서 하나님(יָה, 야)에 대한 유일한 명시적 언급입니다. 합성어 שַׁלְהֶבֶתְיָה를 분석하세요: שַׁלְהֶבֶת(불꽃/타오름) + יָה(약칭 신성 이름). 신성 이름을 일곱 장 후 여기 8:6에 배치하는 문학적, 신학적 기능은 무엇입니까? 이 단어는 본문의 앞선 논증 전체에 무엇을 합니까?", "A_context_en": "Collins: the canonical editors made a deliberate editorial choice to withhold the divine name until 8:6 — allowing the entire poem to approach its climax without naming God, then sealing everything. Nicholson: שַׁלְהֶבֶתְיָה names the ontological claim: love's ultimacy is not merely human; it participates in the divine. Frevel: 8:6–7 is the Writings' (Ketuvim) canonical last word on creaturely love.", "A_context_ko": "콜린스: 정경 편집자들은 의도적으로 8:6까지 신성 이름을 보류했습니다 — 시 전체가 하나님을 명명하지 않고 절정에 이르도록 허용하고, 모든 것을 봉인합니다. 니콜슨: שַׁלְהֶבֶתְיָה는 존재론적 주장을 명명합니다: 사랑의 궁극성은 단순히 인간적이 아닙니다; 신적인 것에 참여합니다.", "A_ai_en": "שַׁלְהֶבֶתְיָה functions as a retroactive seal — it does not introduce God into the Song for the first time but reveals that God was present in every preceding line. The withholding of the divine name for seven chapters is itself a formation device: only when love is fully named in its embodied, covenantal, mutual form does the text finally speak the name. Formation Permanence: this love cannot be unlearned.", "A_ai_ko": "שַׁלְהֶבֶתְיָה는 소급적 봉인으로 기능합니다 — 아가서에 처음으로 하나님을 도입하는 것이 아니라 하나님이 앞선 모든 구절에 임재했음을 드러냅니다. 일곱 장 동안 신성 이름을 보류하는 것 자체가 형성 장치입니다. 형성 영속성: 이 사랑은 배우지 않을 수 없습니다.", "B_q_en": "Case Study: A Korean seminary student says, 'The Song of Songs should be read only as an allegory for Christ and the Church — the literal meaning is too physical for Christian formation.' How does שַׁלְהֶבֶתְיָה's hermeneutical logic (literal embodied love as the vehicle of the divine name) challenge this allegorical-only reading? What does the text generate as formation alternative?", "B_q_ko": "사례 연구: 한국 신학생이 말합니다: '아가서는 그리스도와 교회에 대한 알레고리로만 읽어야 합니다 — 문자적 의미는 기독교 형성에 너무 육체적입니다.' שַׁלְהֶבֶתְיָה의 해석학적 논리(신성 이름의 매개로서 문자적인 구현된 사랑)가 이 알레고리-만의 읽기에 어떻게 도전합니까?", "B_context_en": "The student's reading enacts ↯ Premature Expulsion — expelling the literal/embodied reading before it can speak. But שַׁלְהֶבֶתְיָה is embedded in the embodied love poem, not appended to it. Longman: both readings must coexist. Nicholson: if only the allegorical reading is permitted, the divine name is cut free from the embodied love that carries it — a form of docetism applied to human love. Formation: embodied love is the vehicle, not the obstacle, of divine speech.", "B_context_ko": "학생의 읽기는 ↯ 조기 추방을 실행합니다 — 문자적/구현된 읽기가 말할 수 있기 전에 추방합니다. 그러나 שַׁלְהֶבֶתְיָה는 구현된 사랑 시에 첨부된 것이 아니라 내포되어 있습니다. 롱맨: 두 읽기가 공존해야 합니다. 니콜슨: 알레고리적 읽기만 허용된다면 신성 이름이 그것을 담고 있는 구현된 사랑에서 분리됩니다 — 인간 사랑에 적용된 가현설의 한 형태.", "B_ai_en": "Song of Songs 8:6 hermeneutically insists that embodied mutual love is the vehicle through which שַׁלְהֶבֶתְיָה speaks — not despite the physical but through it. An allegorical-only reading performs ↯ Premature Expulsion of the literal body from the text and risks a docetic anthropology: love is real only when spiritualized. Formation: the divine flame is carried in embodied covenantal love, not above it.", "B_ai_ko": "아가서 8:6은 구현된 상호 사랑이 שַׁלְהֶבֶתְיָה가 말하는 매개임을 해석학적으로 주장합니다 — 육체적임에도 불구하고가 아니라 그것을 통해서. 알레고리-만의 읽기는 본문에서 문자적 몸의 ↯ 조기 추방을 수행하고 가현설적 인간학의 위험을 안고 있습니다."}];
+
+let lang = 'en';
+let currentDay = 'Tuesday';
+let currentIdx = 0;
+
+function t(obj, en, ko){ return lang==='ko' ? (obj[ko]||obj[en]) : obj[en]; }
+function te(en, ko){ return lang==='ko' ? ko : en; }
+
+function setLang(l){
+  lang = l;
+  document.querySelectorAll('.en-text').forEach(el=>el.style.display=l==='en'?'':'none');
+  document.querySelectorAll('.ko-text').forEach(el=>el.style.display=l==='ko'?'':'none');
+  document.getElementById('btn-en').classList.toggle('active',l==='en');
+  document.getElementById('btn-ko').classList.toggle('active',l==='ko');
+  renderAll();
+}
+
+function setDay(day){
+  currentDay = day;
+  currentIdx = 0;
+  document.getElementById('tab-tue').className = 'day-tab' + (day==='Tuesday'?' active-tue':'');
+  document.getElementById('tab-fri').className = 'day-tab' + (day==='Friday'?' active-fri':'');
+  renderAll();
+}
+
+function getTexts(){ return TEXTS.filter(t=>t.day===currentDay); }
+
+function navigate(dir){
+  const texts = getTexts();
+  currentIdx = Math.max(0, Math.min(texts.length-1, currentIdx+dir));
+  renderAll();
+}
+
+function renderAll(){
+  renderGroupNav();
+  renderText();
+  renderNav();
+}
+
+function renderGroupNav(){
+  const texts = getTexts();
+  const nav = document.getElementById('group-nav');
+  nav.innerHTML='';
+  texts.forEach((t,i)=>{
+    const pill = document.createElement('div');
+    pill.className='group-pill'+(i===currentIdx?' active':'');
+    pill.textContent = lang==='ko'
+      ? `그룹 ${t.group_num}: ${t.ref_ko}`
+      : `Group ${t.group_num}: ${t.ref_en}`;
+    pill.onclick=()=>{ currentIdx=i; renderAll(); };
+    nav.appendChild(pill);
+  });
+}
+
+function renderText(){
+  const texts = getTexts();
+  const text  = texts[currentIdx];
+  if(!text){ document.getElementById('text-panel').innerHTML=''; return; }
+
+  const isKo = lang==='ko';
+  const ref    = isKo ? text.ref_ko    : text.ref_en;
+  const title  = isKo ? text.title_ko  : text.title_en;
+  const pass   = isKo ? text.passage_ko: text.passage_en;
+  const A_q    = isKo ? text.A_q_ko    : text.A_q_en;
+  const A_ctx  = isKo ? text.A_context_ko: text.A_context_en;
+  const A_ai   = isKo ? text.A_ai_ko   : text.A_ai_en;
+  const B_q    = isKo ? text.B_q_ko    : text.B_q_en;
+  const B_ctx  = isKo ? text.B_context_ko: text.B_context_en;
+  const B_ai   = isKo ? text.B_ai_ko   : text.B_ai_en;
+
+  const storageKey = `ab_${currentDay}_${text.group_num}`;
+  const saved = JSON.parse(sessionStorage.getItem(storageKey)||'{}');
+
+  document.getElementById('text-panel').innerHTML = `
+  <div class="text-header">
+    <div class="ref">${ref} — ${isKo?'그룹':'Group'} ${text.group_num}</div>
+    <h2>${title}</h2>
+    <div class="passage-box">${pass}</div>
+  </div>
+
+  <!-- GROUP A -->
+  <div class="group-card groupA">
+    <div class="group-header">
+      <span class="group-badge badge-A">${isKo?'그룹 A':'Group A'}</span>
+      <span class="group-title">${isKo?'에믹 / 본문 안 (주석적)':'Emic / Inside the Text (Exegetical)'}</span>
+    </div>
+
+    <div class="question-box">
+      <div class="label">${isKo?'주석 질문':'Exegetical Question'}</div>
+      <p>${A_q}</p>
+    </div>
+
+    <div class="context-box">
+      <div class="label">${isKo?'역사 · 문학 · 문화적 맥락 (수업 전 참고)':'Historical · Literary · Cultural Context (Pre-Class Reference)'}</div>
+      <p>${A_ctx}</p>
+    </div>
+
+    <details class="ai-answer">
+      <summary>${isKo?'AI 보조 답변 보기 (수업 전 준비용)':'View AI-Assisted Answer (Pre-Class Prep)'}</summary>
+      <div class="answer-body">${A_ai}</div>
+    </details>
+
+    <div class="inclass-label">${isKo?'수업 중 → 본문 안에서 한 문장 (그룹 A 산출물)':'In-Class → One Sentence from Inside the Text (Group A Output)'}</div>
+    <textarea class="sentence-input groupA" id="A-sentence-${text.group_num}"
+      placeholder="${isKo?'본문의 언어와 세계 안에 머물며, 한 문장을 만드세요...':'Stay inside the text\'s language and world — produce one sentence...'}"
+      onchange="save('${storageKey}','A',this.value)"
+    >${saved.A||''}</textarea>
+    <p class="note">${isKo?'그룹 A는 본문 안에 머뭅니다 — 분석은 본문의 언어, 세계, 공간에 머물러야 합니다.':'Group A stays inside — analysis must remain in the text\'s language, world, and spatial logic.'}</p>
+  </div>
+
+  <!-- GROUP B -->
+  <div class="group-card groupB">
+    <div class="group-header">
+      <span class="group-badge badge-B">${isKo?'그룹 B':'Group B'}</span>
+      <span class="group-title">${isKo?'에틱 / 본문 밖 (해석학적)':'Etic / Outside the Text (Hermeneutical)'}</span>
+    </div>
+
+    <div class="question-box">
+      <div class="label">${isKo?'해석학 질문 + 사례 연구':'Hermeneutical Question + Case Study'}</div>
+      <p>${B_q}</p>
+    </div>
+
+    <div class="context-box">
+      <div class="label">${isKo?'해석학적 맥락 (수업 전 참고)':'Hermeneutical Context (Pre-Class Reference)'}</div>
+      <p>${B_ctx}</p>
+    </div>
+
+    <details class="ai-answer">
+      <summary>${isKo?'AI 보조 답변 보기 (수업 전 준비용)':'View AI-Assisted Answer (Pre-Class Prep)'}</summary>
+      <div class="answer-body">${B_ai}</div>
+    </details>
+
+    <div class="inclass-label">${isKo?'수업 중 → 본문 밖에서 한 문장 (그룹 B 산출물)':'In-Class → One Sentence from Outside the Text (Group B Output)'}</div>
+    <textarea class="sentence-input groupB" id="B-sentence-${text.group_num}"
+      placeholder="${isKo?'본문의 세계 밖에 머물며 — 오늘/여기로 이동하여 한 문장을 만드세요...':'Stay outside the text\'s world — move to today/here — produce one sentence...'}"
+      onchange="save('${storageKey}','B',this.value)"
+    >${saved.B||''}</textarea>
+    <p class="note">${isKo?'그룹 B는 본문 밖에 머뭅니다 — 현재의 언어, 세계, 상황으로 이동합니다.':'Group B stays outside — moves into present language, world, and situation.'}</p>
+  </div>
+
+  <!-- INTEGRATION -->
+  <div class="group-card integ">
+    <div class="group-header">
+      <span class="group-badge badge-I">${isKo?'통합':'Integration'}</span>
+      <span class="group-title">${isKo?'A + B → 하나의 통합된 문장 (둘 다/모두)':'A + B → One Integrated Sentence (Both/And)'}</span>
+    </div>
+    <p style="font-size:.83rem;color:var(--muted);margin-bottom:14px;line-height:1.6">
+      ${isKo
+        ? 'A는 본문 안에 머뭅니다. B는 본문 밖에 머뭅니다. 함께: 어느 쪽도 다른 쪽을 삼키지 않으면서 두 세계가 공존하는 하나의 통합된 문장을 만드세요. 이것이 둘 다/모두의 문법입니다.'
+        : 'A stays inside. B stays outside. Together: produce one integrated sentence in which both worlds co-exist without either eclipsing the other. This is the both/and grammar.'}
+    </p>
+    <div class="inclass-label">${isKo?'통합된 문장 (A+B 공동 산출물)':'Integrated Sentence (A+B Joint Output)'}</div>
+    <textarea class="sentence-input integ" id="I-sentence-${text.group_num}"
+      placeholder="${isKo?'본문의 세계(A)와 오늘의 세계(B)가 하나의 문장에서 공존하도록 — 어느 쪽도 다른 쪽을 삼키지 않으면서...':'Let the world of the text (A) and the world of today (B) coexist in one sentence — neither eclipsing the other...'}"
+      onchange="save('${storageKey}','I',this.value)"
+    >${saved.I||''}</textarea>
+    <p class="note">${isKo
+      ? '목표: 어느 한 그룹이 다른 그룹의 문장을 차지하지 않는 것 — 진정한 둘 다/모두의 관계적 관점.'
+      : 'Goal: neither group\'s sentence absorbs the other — genuine both/and relational perspective.'}</p>
+  </div>`;
+}
+
+function save(key, field, val){
+  const data = JSON.parse(sessionStorage.getItem(key)||'{}');
+  data[field] = val;
+  sessionStorage.setItem(key, JSON.stringify(data));
+}
+
+function renderNav(){
+  const texts = getTexts();
+  document.getElementById('prev-btn').disabled = currentIdx===0;
+  document.getElementById('next-btn').disabled = currentIdx===texts.length-1;
+  document.getElementById('progress-txt').textContent =
+    lang==='ko'
+      ? `${currentIdx+1} / ${texts.length} 본문`
+      : `Text ${currentIdx+1} of ${texts.length}`;
+}
+
+// Init
+setLang('en');
+</script>
+</body>
+</html>
